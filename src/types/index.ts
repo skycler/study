@@ -65,6 +65,16 @@ export const VIEW_LABELS: Record<ViewType, string> = {
 
 export type SideViewSet = Record<SideViewType, BooleanGrid>;
 
+// --- Side color coding (for orientation helpers) ---
+
+/** Color assigned to each side direction for visual orientation aids */
+export const SIDE_COLORS: Record<string, string> = {
+  vorne: '#3b82f6',   // blue
+  hinten: '#f97316',  // orange
+  links: '#22c55e',   // green
+  rechts: '#ef4444',  // red
+};
+
 // --- Feedback ---
 
 export type FeedbackCell = 'correct' | 'wrong' | 'missing' | null;

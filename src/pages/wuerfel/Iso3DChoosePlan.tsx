@@ -4,6 +4,7 @@ import { DifficultySelector } from '@/components/ui/DifficultySelector';
 import { Button } from '@/components/ui/Button';
 import { BuildingPlanGrid } from '@/components/grid/BuildingPlanGrid';
 import { IsometricView } from '@/components/isometric/IsometricView';
+import { HelpToggles } from '@/components/ui/HelpToggles';
 import { generatePlan, generateDistractors } from '@/logic/generator';
 import type { Grid } from '@/types';
 
@@ -11,6 +12,9 @@ export function Iso3DChoosePlan() {
   const { difficulty, setDifficulty, config } = useDifficulty();
 
   const [state, setState] = useState(() => createTask(config));
+
+  // Help toggles
+  const [showEdgeColors, setShowEdgeColors] = useState(false);
 
   function createTask(cfg: typeof config) {
     const plan = generatePlan(cfg);
@@ -54,7 +58,12 @@ export function Iso3DChoosePlan() {
         Welcher Bauplan geh&ouml;rt zu dieser 3D-Ansicht? W&auml;hle den richtigen aus.
       </p>
 
-      <div className="flex justify-center">
+      <HelpToggles
+        showEdgeColors={showEdgeColors}
+        onToggleEdgeColors={() => setShowEdgeColors((v) => !v)}
+      />
+
+      <div className="flex flex-wrap gap-8 items-start justify-center">
         <div className="rounded-2xl bg-white/60 dark:bg-gray-800/60 border border-gray-200/80 dark:border-gray-700/50 p-4 backdrop-blur-sm">
           <IsometricView plan={state.plan} cellSize={32} />
         </div>
@@ -83,6 +92,7 @@ export function Iso3DChoosePlan() {
                 grid={option}
                 maxHeight={config.maxHeight}
                 editable={false}
+                showEdgeColors={showEdgeColors}
               />
             </button>
           );

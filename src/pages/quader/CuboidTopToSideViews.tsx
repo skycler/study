@@ -4,6 +4,7 @@ import { DifficultySelector } from '@/components/ui/DifficultySelector';
 import { Button } from '@/components/ui/Button';
 import { ColorCellGrid } from '@/components/cuboid/ColorCellGrid';
 import { FeedbackOverlay } from '@/components/feedback/FeedbackOverlay';
+import { HelpToggles } from '@/components/ui/HelpToggles';
 import {
   generateCuboidBuilding,
   computeCuboidTopView,
@@ -15,7 +16,7 @@ import {
 } from '@/logic/cuboids';
 import { validateColorGrid, isAllCorrect, createEmptyColorGrid } from '@/logic/validation';
 import type { ColorGrid, CuboidBuilding, CuboidColor, FeedbackGrid } from '@/types';
-import { CUBOID_DIFFICULTY_CONFIG } from '@/types';
+import { CUBOID_DIFFICULTY_CONFIG, SIDE_COLORS } from '@/types';
 
 export function CuboidTopToSideViews() {
   const { difficulty, setDifficulty } = useDifficulty();
@@ -38,6 +39,9 @@ export function CuboidTopToSideViews() {
   const [allCorrect, setAllCorrect] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [usedColors, setUsedColors] = useState<CuboidColor[]>(() => getUsedColors(building));
+
+  // Help toggles
+  const [showEdgeColors, setShowEdgeColors] = useState(false);
 
   const newTask = useCallback(() => {
     const b = generateCuboidBuilding(cuboidConfig);
@@ -107,6 +111,11 @@ export function CuboidTopToSideViews() {
         Klicke auf ein Feld, um die Farbe zu w&auml;hlen (Rechtsklick = zur&uuml;ck).
       </p>
 
+      <HelpToggles
+        showEdgeColors={showEdgeColors}
+        onToggleEdgeColors={() => setShowEdgeColors((v) => !v)}
+      />
+
       {/* Color legend */}
       <div className="flex gap-2 items-center flex-wrap">
         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Farben:</span>
@@ -124,21 +133,28 @@ export function CuboidTopToSideViews() {
       <div className="flex flex-wrap gap-8 items-start">
         <div>
           <p className="text-xs font-semibold mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">Draufsicht</p>
-          <ColorCellGrid grid={topView} editable={false} availableColors={usedColors} />
+          <div className={showEdgeColors ? 'mt-4 mx-8 mb-4' : ''}>
+            <ColorCellGrid grid={topView} editable={false} availableColors={usedColors} showEdgeColors={showEdgeColors} />
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-5">
-          {CUBOID_SIDE_VIEW_TYPES.map((svt) => (
-            <ColorCellGrid
-              key={svt}
-              grid={showSolution ? correctSides[svt] : userSides[svt]}
-              editable={!checked && !showSolution}
-              onChange={(g) => updateUserSide(svt, g)}
-              label={CUBOID_SIDE_VIEW_LABELS[svt]}
-              feedback={feedbacks?.[svt] ?? null}
-              availableColors={usedColors}
-            />
-          ))}
+          {CUBOID_SIDE_VIEW_TYPES.map((svt) => {
+            const label = CUBOID_SIDE_VIEW_LABELS[svt];
+            return (
+              <ColorCellGrid
+                key={svt}
+                grid={showSolution ? correctSides[svt] : userSides[svt]}
+                editable={!checked && !showSolution}
+                onChange={(g) => updateUserSide(svt, g)}
+                label={label}
+                feedback={feedbacks?.[svt] ?? null}
+                availableColors={usedColors}
+                sideColor={showEdgeColors ? SIDE_COLORS[label] : undefined}
+                usePlusMinus
+              />
+            );
+          })}
         </div>
       </div>
 

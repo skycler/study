@@ -6,6 +6,8 @@ interface ViewGridProps {
   onChange?: (grid: BooleanGrid) => void;
   feedback?: FeedbackGrid | null;
   label?: string;
+  /** Optional accent color (hex) for the whole grid background when help is active */
+  sideColor?: string | null;
 }
 
 export function ViewGrid({
@@ -14,11 +16,36 @@ export function ViewGrid({
   onChange,
   feedback,
   label,
+  sideColor,
 }: ViewGridProps) {
-  const handleClick = (r: number, c: number) => {
+  const rows = grid.length;
+  const cols = grid[0]?.length ?? 0;
+
+  /** Count of filled cells from the bottom in a column */
+  const columnHeight = (c: number): number => {
+    let h = 0;
+    for (let r = rows - 1; r >= 0; r--) {
+      if (grid[r][c]) h++;
+      else break;
+    }
+    return h;
+  };
+
+  const handlePlus = (c: number) => {
     if (!editable || !onChange) return;
+    const h = columnHeight(c);
+    if (h >= rows) return;
     const newGrid = grid.map((row) => [...row]);
-    newGrid[r][c] = !newGrid[r][c];
+    newGrid[rows - 1 - h][c] = true;
+    onChange(newGrid);
+  };
+
+  const handleMinus = (c: number) => {
+    if (!editable || !onChange) return;
+    const h = columnHeight(c);
+    if (h <= 0) return;
+    const newGrid = grid.map((row) => [...row]);
+    newGrid[rows - h][c] = false;
     onChange(newGrid);
   };
 
@@ -34,34 +61,91 @@ export function ViewGrid({
   return (
     <div>
       {label && (
-        <p className="text-xs font-semibold mb-1.5 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-          {label}
+        <p
+          className="text-xs font-semibold mb-1.5 uppercase tracking-wide flex items-center gap-1.5"
+          style={sideColor ? { color: sideColor } : undefined}
+        >
+          {sideColor && (
+            <span
+              className="inline-block w-2.5 h-2.5 rounded-sm"
+              style={{ backgroundColor: sideColor }}
+            />
+          )}
+          <span className={sideColor ? '' : 'text-gray-500 dark:text-gray-400'}>{label}</span>
         </p>
       )}
-      <div className="inline-grid gap-[2px] bg-gray-200 dark:bg-gray-600 p-[2px] rounded-xl overflow-hidden">
-        {grid.map((row, r) => (
-          <div key={r} className="flex gap-[2px]">
-            {row.map((filled, c) => (
-              <button
+      <div className="inline-flex flex-col">
+        {/* Grid area — no gaps, no grid lines, cells touch each other */}
+        <div
+          className="relative inline-grid overflow-hidden"
+          style={{
+            backgroundColor: sideColor ? `${sideColor}30` : undefined,
+            border: sideColor ? `2px solid ${sideColor}` : undefined,
+          }}
+        >
+          {grid.map((row, r) => (
+            <div key={r} className="flex">
+              {row.map((filled, c) => (
+                <div
+                  key={c}
+                  className={`
+                    w-9 h-9 sm:w-11 sm:h-11 select-none
+                    ${filled
+                      ? 'bg-slate-600 dark:bg-slate-400'
+                      : 'bg-transparent'
+                    }
+                    ${feedbackBorder(r, c)}
+                  `}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+        {/* Ground line — always visible */}
+        <div
+          className="h-[2px] rounded-full"
+          style={{
+            backgroundColor: sideColor ?? '#9ca3af',
+          }}
+        />
+        {/* +/- buttons below each column, stacked vertically */}
+        {editable && (
+          <div className="inline-flex mt-1">
+            {Array.from({ length: cols }, (_, c) => (
+              <div
                 key={c}
-                type="button"
-                disabled={!editable}
-                onClick={() => handleClick(r, c)}
-                className={`
-                  w-9 h-9 sm:w-11 sm:h-11 transition-all duration-100 select-none
-                  ${r === 0 && c === 0 ? 'rounded-tl-lg' : ''} ${r === 0 && c === row.length - 1 ? 'rounded-tr-lg' : ''}
-                  ${r === grid.length - 1 && c === 0 ? 'rounded-bl-lg' : ''} ${r === grid.length - 1 && c === row.length - 1 ? 'rounded-br-lg' : ''}
-                  ${editable ? 'cursor-pointer hover:brightness-110 active:scale-95' : 'cursor-default pointer-events-none'}
-                  ${filled
-                    ? 'bg-slate-600 dark:bg-slate-400'
-                    : 'bg-white dark:bg-gray-800'
-                  }
-                  ${feedbackBorder(r, c)}
-                `}
-              />
+                className="w-9 sm:w-11 flex justify-center"
+              >
+                <div className="flex flex-col items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handlePlus(c)}
+                    disabled={columnHeight(c) >= rows}
+                    className="w-5 h-4 sm:w-6 sm:h-5 flex items-center justify-center rounded text-[11px] font-bold
+                      bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300
+                      hover:bg-gray-200 dark:hover:bg-gray-600 active:scale-90
+                      disabled:opacity-30 disabled:cursor-not-allowed
+                      transition-all select-none"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMinus(c)}
+                    disabled={columnHeight(c) <= 0}
+                    className="w-5 h-4 sm:w-6 sm:h-5 flex items-center justify-center rounded text-[11px] font-bold
+                      bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300
+                      hover:bg-gray-200 dark:hover:bg-gray-600 active:scale-90
+                      disabled:opacity-30 disabled:cursor-not-allowed
+                      transition-all select-none"
+                  >
+                    &minus;
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

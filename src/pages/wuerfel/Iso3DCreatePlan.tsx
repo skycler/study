@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { BuildingPlanGrid } from '@/components/grid/BuildingPlanGrid';
 import { IsometricView } from '@/components/isometric/IsometricView';
 import { FeedbackOverlay } from '@/components/feedback/FeedbackOverlay';
+import { HelpToggles } from '@/components/ui/HelpToggles';
 import { generatePlan, createEmptyGrid } from '@/logic/generator';
 import { validatePlanGrid, isAllCorrect } from '@/logic/validation';
 import type { Grid, FeedbackGrid } from '@/types';
@@ -19,6 +20,9 @@ export function Iso3DCreatePlan() {
   const [checked, setChecked] = useState(false);
   const [allCorrect, setAllCorrect] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+
+  // Help toggles
+  const [showEdgeColors, setShowEdgeColors] = useState(false);
 
   const newTask = useCallback(() => {
     const np = generatePlan(config);
@@ -76,6 +80,11 @@ export function Iso3DCreatePlan() {
         (Rechtsklick zum Verringern).
       </p>
 
+      <HelpToggles
+        showEdgeColors={showEdgeColors}
+        onToggleEdgeColors={() => setShowEdgeColors((v) => !v)}
+      />
+
       <div className="flex flex-wrap gap-8 items-start">
         <div>
           <p className="text-xs font-semibold mb-2 text-gray-500 dark:text-gray-400 uppercase tracking-wide">3D-Ansicht</p>
@@ -86,13 +95,16 @@ export function Iso3DCreatePlan() {
 
         <div>
           <p className="text-xs font-semibold mb-2 text-gray-500 dark:text-gray-400 uppercase tracking-wide">Dein Bauplan</p>
-          <BuildingPlanGrid
-            grid={showSolution ? plan : userPlan}
-            maxHeight={config.maxHeight}
-            editable={!checked && !showSolution}
-            onChange={setUserPlan}
-            feedback={feedback}
-          />
+          <div className={showEdgeColors ? 'mt-4 mx-8 mb-4' : ''}>
+            <BuildingPlanGrid
+              grid={showSolution ? plan : userPlan}
+              maxHeight={config.maxHeight}
+              editable={!checked && !showSolution}
+              onChange={setUserPlan}
+              feedback={feedback}
+              showEdgeColors={showEdgeColors}
+            />
+          </div>
         </div>
       </div>
 

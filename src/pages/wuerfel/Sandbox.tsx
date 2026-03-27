@@ -5,16 +5,20 @@ import { Button } from '@/components/ui/Button';
 import { BuildingPlanGrid } from '@/components/grid/BuildingPlanGrid';
 import { ViewGrid } from '@/components/grid/ViewGrid';
 import { IsometricView } from '@/components/isometric/IsometricView';
+import { HelpToggles } from '@/components/ui/HelpToggles';
 import { createEmptyGrid } from '@/logic/generator';
 import { computeAllSideViews } from '@/logic/views';
 import type { Grid } from '@/types';
-import { SIDE_VIEW_LABELS, SIDE_VIEW_TYPES } from '@/types';
+import { SIDE_VIEW_LABELS, SIDE_VIEW_TYPES, SIDE_COLORS } from '@/types';
 
 export function Sandbox() {
   const { difficulty, setDifficulty, config } = useDifficulty();
   const [plan, setPlan] = useState<Grid>(() =>
     createEmptyGrid(config.rows, config.cols),
   );
+
+  // Help toggles
+  const [showEdgeColors, setShowEdgeColors] = useState(false);
 
   if (plan.length !== config.rows || plan[0]?.length !== config.cols) {
     setPlan(createEmptyGrid(config.rows, config.cols));
@@ -38,15 +42,23 @@ export function Sandbox() {
         Erstelle deinen eigenen Bauplan. Die Seitenansichten und die 3D-Ansicht werden live aktualisiert.
       </p>
 
+      <HelpToggles
+        showEdgeColors={showEdgeColors}
+        onToggleEdgeColors={() => setShowEdgeColors((v) => !v)}
+      />
+
       <div className="flex flex-wrap gap-8 items-start">
         <div>
           <p className="text-xs font-semibold mb-2 text-gray-500 dark:text-gray-400 uppercase tracking-wide">Dein Bauplan</p>
-          <BuildingPlanGrid
-            grid={plan}
-            maxHeight={config.maxHeight}
-            editable={true}
-            onChange={setPlan}
-          />
+          <div className={showEdgeColors ? 'mt-4 mx-8 mb-4' : ''}>
+            <BuildingPlanGrid
+              grid={plan}
+              maxHeight={config.maxHeight}
+              editable={true}
+              onChange={setPlan}
+              showEdgeColors={showEdgeColors}
+            />
+          </div>
         </div>
 
         <div>
@@ -60,14 +72,18 @@ export function Sandbox() {
       <div>
         <p className="text-xs font-semibold mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">Seitenansichten</p>
         <div className="flex flex-wrap gap-5">
-          {SIDE_VIEW_TYPES.map((vt) => (
-            <ViewGrid
-              key={vt}
-              grid={views[vt]}
-              editable={false}
-              label={SIDE_VIEW_LABELS[vt]}
-            />
-          ))}
+          {SIDE_VIEW_TYPES.map((vt) => {
+            const label = SIDE_VIEW_LABELS[vt];
+            return (
+              <ViewGrid
+                key={vt}
+                grid={views[vt]}
+                editable={false}
+                label={label}
+                sideColor={showEdgeColors ? SIDE_COLORS[label] : undefined}
+              />
+            );
+          })}
         </div>
       </div>
     </div>

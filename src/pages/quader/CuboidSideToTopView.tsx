@@ -3,6 +3,7 @@ import { useDifficulty } from '@/hooks/useDifficulty';
 import { DifficultySelector } from '@/components/ui/DifficultySelector';
 import { Button } from '@/components/ui/Button';
 import { ColorCellGrid } from '@/components/cuboid/ColorCellGrid';
+import { HelpToggles } from '@/components/ui/HelpToggles';
 import {
   generateCuboidBuilding,
   computeCuboidTopView,
@@ -12,13 +13,16 @@ import {
   CUBOID_SIDE_VIEW_TYPES,
 } from '@/logic/cuboids';
 import type { ColorGrid, CuboidBuilding, CuboidColor } from '@/types';
-import { CUBOID_DIFFICULTY_CONFIG } from '@/types';
+import { CUBOID_DIFFICULTY_CONFIG, SIDE_COLORS } from '@/types';
 
 export function CuboidSideToTopView() {
   const { difficulty, setDifficulty } = useDifficulty();
   const cuboidConfig = CUBOID_DIFFICULTY_CONFIG[difficulty];
 
   const [state, setState] = useState(() => createTask(cuboidConfig));
+
+  // Help toggles
+  const [showEdgeColors, setShowEdgeColors] = useState(false);
 
   function createTask(cfg: typeof cuboidConfig) {
     const building = generateCuboidBuilding(cfg);
@@ -79,17 +83,26 @@ export function CuboidSideToTopView() {
         Schau dir die farbigen Seitenansichten an. Welche Draufsicht passt dazu?
       </p>
 
+      <HelpToggles
+        showEdgeColors={showEdgeColors}
+        onToggleEdgeColors={() => setShowEdgeColors((v) => !v)}
+      />
+
       {/* Side views */}
-      <div className="flex flex-wrap gap-5">
-        {CUBOID_SIDE_VIEW_TYPES.map((svt) => (
-          <ColorCellGrid
-            key={svt}
-            grid={state.sideViews[svt]}
-            editable={false}
-            label={CUBOID_SIDE_VIEW_LABELS[svt]}
-            availableColors={state.usedColors}
-          />
-        ))}
+      <div className="flex flex-wrap gap-5 items-start">
+        {CUBOID_SIDE_VIEW_TYPES.map((svt) => {
+          const label = CUBOID_SIDE_VIEW_LABELS[svt];
+          return (
+            <ColorCellGrid
+              key={svt}
+              grid={state.sideViews[svt]}
+              editable={false}
+              label={label}
+              availableColors={state.usedColors}
+              sideColor={showEdgeColors ? SIDE_COLORS[label] : undefined}
+            />
+          );
+        })}
       </div>
 
       {/* Top view options */}
@@ -123,6 +136,7 @@ export function CuboidSideToTopView() {
                   grid={option}
                   editable={false}
                   availableColors={state.usedColors}
+                  showEdgeColors={showEdgeColors}
                 />
               </button>
             );

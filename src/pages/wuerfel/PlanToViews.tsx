@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/Button';
 import { BuildingPlanGrid } from '@/components/grid/BuildingPlanGrid';
 import { ViewGrid } from '@/components/grid/ViewGrid';
 import { FeedbackOverlay } from '@/components/feedback/FeedbackOverlay';
+import { HelpToggles } from '@/components/ui/HelpToggles';
 import { generatePlan, createEmptyBooleanGrid } from '@/logic/generator';
 import { computeAllSideViews, computeSideView } from '@/logic/views';
 import { validateBooleanGrid, isAllCorrect } from '@/logic/validation';
 import type { Grid, BooleanGrid, SideViewType, SideViewSet, FeedbackGrid } from '@/types';
-import { SIDE_VIEW_TYPES, SIDE_VIEW_LABELS } from '@/types';
+import { SIDE_VIEW_TYPES, SIDE_VIEW_LABELS, SIDE_COLORS } from '@/types';
 
 export function PlanToViews() {
   const { difficulty, setDifficulty, config } = useDifficulty();
@@ -24,6 +25,9 @@ export function PlanToViews() {
   const [checked, setChecked] = useState(false);
   const [allCorrect, setAllCorrect] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+
+  // Help toggles
+  const [showEdgeColors, setShowEdgeColors] = useState(false);
 
   const newTask = useCallback(() => {
     const newPlan = generatePlan(config);
@@ -96,25 +100,36 @@ export function PlanToViews() {
         Klicke auf die Felder, um sie zu f&uuml;llen oder zu leeren.
       </p>
 
+      <HelpToggles
+        showEdgeColors={showEdgeColors}
+        onToggleEdgeColors={() => setShowEdgeColors((v) => !v)}
+      />
+
       <div className="flex flex-wrap gap-8 items-start">
         <div>
           <p className="text-xs font-semibold mb-2 text-gray-500 dark:text-gray-400 uppercase tracking-wide">Bauplan</p>
-          <BuildingPlanGrid grid={plan} maxHeight={config.maxHeight} editable={false} />
+          <div className={showEdgeColors ? 'mt-4 mx-8 mb-4' : ''}>
+            <BuildingPlanGrid grid={plan} maxHeight={config.maxHeight} editable={false} showEdgeColors={showEdgeColors} />
+          </div>
         </div>
 
         <div>
           <p className="text-xs font-semibold mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">Seitenansichten</p>
           <div className="flex flex-wrap gap-5">
-            {SIDE_VIEW_TYPES.map((vt) => (
-              <ViewGrid
-                key={vt}
-                grid={showSolution ? correctViews[vt] : userViews[vt]}
-                editable={!checked && !showSolution}
-                onChange={(g) => updateUserView(vt, g)}
-                label={SIDE_VIEW_LABELS[vt]}
-                feedback={feedbacks?.[vt] ?? null}
-              />
-            ))}
+            {SIDE_VIEW_TYPES.map((vt) => {
+              const label = SIDE_VIEW_LABELS[vt];
+              return (
+                <ViewGrid
+                  key={vt}
+                  grid={showSolution ? correctViews[vt] : userViews[vt]}
+                  editable={!checked && !showSolution}
+                  onChange={(g) => updateUserView(vt, g)}
+                  label={label}
+                  feedback={feedbacks?.[vt] ?? null}
+                  sideColor={showEdgeColors ? SIDE_COLORS[label] : undefined}
+                />
+              );
+            })}
           </div>
         </div>
       </div>
